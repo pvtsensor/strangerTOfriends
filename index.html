@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hey, Varshaa... — strangersTOfriends</title>
+    <meta
+      name="description"
+      content="strangersTOfriends — A little unexpected digital journey curated for Varshaa."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/reset.css" />
+    <link rel="stylesheet" href="./css/variables.css" />
+    <link rel="stylesheet" href="./css/common.css" />
+    <link rel="stylesheet" href="./css/transitions.css" />
+    <link rel="stylesheet" href="./css/welcome.css" />
+  </head>
+  <body data-page="welcome">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="ambient-peach-orb orb-top-right" aria-hidden="true"></div>
+    <div class="ambient-peach-orb orb-bottom-left" aria-hidden="true"></div>
+
+    <!-- 3-Second Fullscreen Cover Intro Artwork -->
+    <div id="welcome-splash" class="welcome-splash" aria-label="Hey, Varshaa!!">
+      <picture>
+        <source media="(max-width: 767px)" srcset="./assets/images/welcome-art-mobile.jpg" />
+        <img
+          src="./assets/images/welcome-art.jpg"
+          alt="Hey, Varshaa!! floral watercolor cover"
+          class="welcome-splash-img"
+        />
+      </picture>
+    </div>
+
+    <main id="main-content" class="page-shell">
+      <section class="welcome-center-stage" id="welcome-center-stage" aria-labelledby="welcome-lead">
+        <div class="welcome-copy-col">
+          <h1 id="welcome-lead" class="welcome-lead">Well, well... look who's here. 👀</h1>
+
+          <p class="welcome-sublead">
+            I was expecting someone interesting, but I didn't expect you this soon. 😂
+          </p>
+
+          <div class="welcome-actions">
+            <button type="button" id="btn-what-is-this" class="btn btn-secondary">
+              Okay, what is this? 👀
+            </button>
+            <button
+              type="button"
+              id="btn-curious-continue"
+              class="btn btn-primary"
+              data-nav-file="garden.html"
+              data-transition="bloom"
+            >
+              I'm curious, continue! →
+            </button>
+          </div>
+
+          <div id="curiosity-drawer" class="curiosity-drawer" aria-live="polite">
+            <p class="hand-note" style="color: var(--accent); margin-bottom: 0.45rem;">
+              Honest explanation:
+            </p>
+            <p>
+              Think of this as a tiny seven-page indie zine on the internet — part miniature 3D
+              garden, part art studio, part mild audacity, and zero hidden catches. Mostly just a
+              creative excuse to make you smile for five minutes.
+            </p>
+            <div class="drawer-meta">
+              <button
+                type="button"
+                class="btn btn-primary"
+                style="min-height: 40px; padding: 0.55rem 1.15rem;"
+                data-nav-file="garden.html"
+                data-transition="bloom"
+              >
+                Alright, let's see →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer-nav" id="page-footer-nav"></footer>
+
+    <script type="module">
+      import gsap from 'gsap';
+      import { initApp, soundEngine, updateReport } from './js/main.js';
+      import { isReducedMotion } from './js/transitions.js';
+
+      initApp('welcome');
+      updateReport({ welcomeVisited: true });
+
+      const splash = document.getElementById('welcome-splash');
+      const splashImg = splash?.querySelector('.welcome-splash-img');
+      const stage = document.getElementById('welcome-center-stage');
+
+      function enterWelcomeMain() {
+        if (!splash || !stage || splash.classList.contains('is-hidden')) return;
+        splash.classList.add('is-fading');
+        stage.classList.add('is-active');
+
+        if (isReducedMotion()) {
+          splash.classList.add('is-hidden');
+          return;
+        }
+
+        window.setTimeout(() => {
+          splash.classList.add('is-hidden');
+        }, 700);
+      }
+
+      if (!isReducedMotion() && splashImg) {
+        gsap.fromTo(
+          splashImg,
+          { opacity: 0, scale: 0.94 },
+          { opacity: 1, scale: 1, duration: 0.75, ease: 'power3.out' }
+        );
+      }
+
+      // Show fullscreen artwork for 3 seconds, or allow tap-to-enter immediately
+      const splashTimer = window.setTimeout(enterWelcomeMain, 3000);
+      splash?.addEventListener('click', () => {
+        window.clearTimeout(splashTimer);
+        enterWelcomeMain();
+      });
+
+      const whatBtn = document.getElementById('btn-what-is-this');
+      const drawer = document.getElementById('curiosity-drawer');
+      if (whatBtn && drawer) {
+        whatBtn.addEventListener('click', () => {
+          soundEngine.playSfx('chime');
+          updateReport({ welcomeCuriosityClicked: true });
+          if (!drawer.classList.contains('is-open')) {
+            drawer.classList.add('is-open');
+            whatBtn.textContent = 'Okay, fair enough 😌';
+            if (!isReducedMotion()) {
+              gsap.fromTo(drawer, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45 });
+            }
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

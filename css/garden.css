@@ -1,0 +1,222 @@
+/* Page 02 — The Tiny Magical Garden (Full-Stage Realistic Diorama + In-Scene Floating Popups) */
+
+.garden-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.garden-title-block {
+  max-width: 680px;
+}
+
+.garden-title {
+  font-size: var(--text-2xl);
+  color: var(--accent);
+  margin: 0 0 0.35rem;
+}
+
+.garden-opening {
+  font-family: var(--font-hand);
+  font-size: clamp(1.38rem, 2.3vw, 1.85rem);
+  color: var(--ink);
+}
+
+/* Full-width Lush Interactive 3D Stage */
+.garden-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.garden-canvas-card {
+  position: relative;
+  width: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1.5px solid rgba(44, 87, 64, 0.18);
+  background: linear-gradient(180deg, #EAF4EC 0%, #D9E8DB 58%, #BBD4BF 100%);
+  box-shadow: var(--shadow-card);
+  aspect-ratio: 16 / 10;
+  min-height: 380px;
+}
+
+@media (max-width: 720px) {
+  .garden-canvas-card {
+    aspect-ratio: 4 / 4.3;
+    min-height: 390px;
+  }
+}
+
+#garden-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+/* Aesthetic Floating In-Scene Message Popover anchored over clicked object */
+.garden-pop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+
+.garden-floating-pop {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: clamp(168px, 32vw, 226px);
+  padding: 0.55rem 0.82rem;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(44, 87, 64, 0.22);
+  box-shadow: 0 12px 28px rgba(29, 55, 41, 0.16);
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  text-align: center;
+}
+
+.garden-floating-pop.is-visible {
+  visibility: visible;
+}
+
+.garden-floating-pop.is-special {
+  width: clamp(255px, 56vw, 410px);
+  padding: 1.25rem 1.7rem;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255, 251, 240, 0.97) 0%, rgba(253, 236, 230, 0.96) 100%);
+  border: 2px solid rgba(213, 155, 56, 0.72);
+  box-shadow: 0 24px 56px rgba(182, 107, 68, 0.3);
+  pointer-events: auto;
+}
+
+.garden-floating-pop::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  background: inherit;
+  border-right: 1px solid rgba(44, 87, 64, 0.2);
+  border-bottom: 1px solid rgba(44, 87, 64, 0.2);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.pop-close-btn {
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.9rem;
+  line-height: 1;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+
+.pop-close-btn:hover {
+  background: rgba(44, 87, 64, 0.08);
+  color: var(--ink);
+}
+
+.pop-label {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.18rem;
+}
+
+.garden-floating-pop.is-special .pop-label {
+  color: #B66B44;
+  font-size: 0.72rem;
+  margin-bottom: 0.35rem;
+}
+
+.pop-message {
+  font-family: var(--font-serif);
+  font-size: clamp(0.88rem, 1.3vw, 1rem);
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.garden-floating-pop.is-special .pop-message {
+  font-size: clamp(1.25rem, 2.4vw, 1.62rem);
+  line-height: 1.35;
+}
+
+.garden-hint-bar {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: rgba(250, 247, 238, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Fallback if WebGL unavailable */
+.garden-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  background: var(--bg-alt);
+  z-index: 8;
+}
+
+.garden-fallback.is-visible {
+  display: flex;
+}
+
+.garden-fallback img {
+  width: min(100%, 420px);
+  border-radius: var(--radius-md);
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.garden-bottom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.garden-status-note {
+  font-family: var(--font-hand);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  color: var(--accent);
+}

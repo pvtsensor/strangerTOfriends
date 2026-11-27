@@ -1,0 +1,187 @@
+/* Page Transition Overlay System */
+
+.transition-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+}
+
+.transition-stage.is-active {
+  pointer-events: all;
+  visibility: visible;
+}
+
+.transition-backdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: var(--bg);
+}
+
+.transition-skip-btn {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 10010;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: rgba(25, 23, 24, 0.72);
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: auto;
+}
+
+.transition-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+
+/* 1 -> 2: Bloom Petals */
+.bloom-ring {
+  position: relative;
+  width: min(85vw, 520px);
+  height: min(85vw, 520px);
+}
+
+.bloom-petal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140px;
+  height: 220px;
+  margin-left: -70px;
+  margin-top: -110px;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  transform-origin: center center;
+  opacity: 0.92;
+}
+
+/* 2 -> 3: Glowing Stars */
+.star-field {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #2c5740 0%, #152b1f 100%);
+}
+
+.transition-star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  color: #F6E299;
+  filter: drop-shadow(0 0 10px rgba(246, 226, 153, 0.85));
+}
+
+/* 3 -> 4: Gallery Frame Zoom */
+.zoom-frame-card {
+  width: min(74vw, 340px);
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  border: 14px solid #D59B38;
+  background: #FBF7F0;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.zoom-frame-inner {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: #5E1E2B;
+  font-style: italic;
+}
+
+/* 4 -> 5: Postcard Flip */
+.flip-postcard {
+  width: min(86vw, 440px);
+  aspect-ratio: 3 / 2;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.postcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 16px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.25);
+}
+
+.postcard-front {
+  background: #FBF7F0;
+  color: #5E1E2B;
+  border: 1px solid rgba(94, 30, 43, 0.2);
+}
+
+.postcard-back {
+  background: #2A1117;
+  color: #F3E8DC;
+  border: 1px solid rgba(217, 98, 54, 0.35);
+  transform: rotateY(180deg);
+}
+
+/* 5 -> 6: Paper Folding */
+.fold-panel-top,
+.fold-panel-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: #F2EAD9;
+  transform-style: preserve-3d;
+}
+
+.fold-panel-top {
+  top: 0;
+  transform-origin: bottom center;
+  border-bottom: 1px solid rgba(40, 38, 32, 0.16);
+}
+
+.fold-panel-bottom {
+  bottom: 0;
+  transform-origin: top center;
+}
+
+/* 6 -> 7: Warm Cream Paper + Growing Botanical Branches */
+.cream-botanical-layer {
+  background: #FDF8EE;
+}
+
+.cream-branch-svg {
+  position: absolute;
+  width: min(55vw, 340px);
+  height: auto;
+  color: #5F8066;
+}
+
+.cream-branch-svg.top-left {
+  top: -1rem;
+  left: -1rem;
+}
+
+.cream-branch-svg.bottom-right {
+  bottom: -1rem;
+  right: -1rem;
+  transform: rotate(180deg);
+}

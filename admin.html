@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creator Admin Panel — strangersTOfriends</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/reset.css" />
+    <link rel="stylesheet" href="./css/variables.css" />
+    <link rel="stylesheet" href="./css/common.css" />
+    <style>
+      body {
+        background: #F6F3EC;
+        color: #1F2424;
+      }
+
+      .admin-shell {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: clamp(1.5rem, 4vw, 2.75rem) var(--gutter) 3rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .admin-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(31, 36, 36, 0.12);
+      }
+
+      .admin-title {
+        font-family: var(--font-serif);
+        font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+        color: #1B5455;
+      }
+
+      .admin-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+      }
+
+      .summary-banner {
+        padding: 1.25rem 1.5rem;
+        border-radius: 18px;
+        background: #FFFDF8;
+        border: 1px solid rgba(27, 84, 85, 0.18);
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .summary-score {
+        font-family: var(--font-serif);
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1B5455;
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1rem;
+      }
+
+      .stage-card {
+        padding: 1.25rem;
+        border-radius: 16px;
+        background: #FFFDF8;
+        border: 1px solid rgba(31, 36, 36, 0.12);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .stage-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .stage-name {
+        font-family: var(--font-serif);
+        font-size: 1.32rem;
+        font-weight: 600;
+      }
+
+      .status-pill {
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .status-pill.is-done {
+        background: rgba(44, 87, 64, 0.14);
+        color: #2C5740;
+      }
+
+      .status-pill.is-pending {
+        background: rgba(217, 98, 54, 0.14);
+        color: #B44820;
+      }
+
+      .detail-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-size: 0.88rem;
+        color: #515C5A;
+      }
+
+      .detail-list strong {
+        color: #1F2424;
+      }
+
+      .response-highlight {
+        margin-top: 0.25rem;
+        padding: 0.65rem 0.8rem;
+        border-radius: 10px;
+        background: #F7F2E7;
+        border-left: 3px solid #D96236;
+        font-size: 0.88rem;
+        color: #1F2424;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="admin-shell">
+      <div class="admin-header">
+        <div>
+          <span class="eyebrow">Creator-Only View (Never Shown to Varshaa)</span>
+          <h1 class="admin-title">strangersTOfriends · Admin Dashboard</h1>
+        </div>
+        <div class="admin-actions">
+          <button type="button" id="btn-refresh" class="btn btn-secondary" style="min-height: 40px;">
+            ↻ Refresh
+          </button>
+          <a href="gallery.html?creator=1" class="btn btn-secondary" style="min-height: 40px;">
+            Puzzle Art Setup
+          </a>
+          <button type="button" id="btn-reset" class="btn btn-primary" style="min-height: 40px;">
+            Reset Progress
+          </button>
+        </div>
+      </div>
+
+      <section class="summary-banner" aria-live="polite">
+        <div>
+          <span class="eyebrow">Overall Task Completion</span>
+          <p class="summary-score" id="summary-score">0 / 5 Stages Completed</p>
+          <p style="font-size: 0.88rem; color: #515C5A;" id="summary-skipped">
+            Checking visitor progress...
+          </p>
+        </div>
+        <span style="font-size: 0.8rem; color: #515C5A;" id="summary-updated"></span>
+      </section>
+
+      <section class="cards-grid" id="admin-cards-grid"></section>
+    </main>
+
+    <script type="module">
+      import { fetchServerReport, resetAllReports } from './js/tracker.js';
+      import { showToast } from './js/main.js';
+
+      const grid = document.getElementById('admin-cards-grid');
+      const scoreEl = document.getElementById('summary-score');
+      const skippedEl = document.getElementById('summary-skipped');
+      const updatedEl = document.getElementById('summary-updated');
+
+      function badge(done, labelDone = 'Completed ✓', labelTodo = 'Not Completed') {
+        return `<span class="status-pill ${done ? 'is-done' : 'is-pending'}">${
+          done ? labelDone : labelTodo
+        }</span>`;
+      }
+
+      async function renderDashboard() {
+        const r = await fetchServerReport();
+
+        const welcomeDone = Boolean(r.welcomeVisited);
+        const gardenDone = Boolean(r.gardenSpecialBloomed);
+        const galleryDone = Boolean(r.gallerySolved);
+        const invDone = Boolean(r.investigationCompleted);
+        const letterDone = Boolean(r.letterOpened);
+
+        const statuses = [
+          { name: '01 · Welcome', done: welcomeDone },
+          { name: '02 · Magical Garden', done: gardenDone },
+          { name: '03 · Art Puzzle', done: galleryDone },
+          { name: '04 · Investigation', done: invDone },
+          { name: '05 · Final Letter', done: letterDone },
+        ];
+
+        const doneCount = statuses.filter((s) => s.done).length;
+        const incomplete = statuses.filter((s) => !s.done).map((s) => s.name);
+
+        scoreEl.textContent = `${doneCount} / 5 Stages Completed`;
+        skippedEl.textContent =
+          incomplete.length === 0
+            ? 'She completed every single stage from start to finish!'
+            : `Not completed / skipped so far: ${incomplete.join(', ')}`;
+        updatedEl.textContent = r.updatedAt
+          ? `Last activity: ${new Date(r.updatedAt).toLocaleString()}`
+          : 'No activity recorded yet';
+
+        grid.innerHTML = `
+          <article class="stage-card">
+            <div class="stage-head">
+              <h2 class="stage-name">01 · Welcome</h2>
+              ${badge(welcomeDone)}
+            </div>
+            <div class="detail-list">
+              <span>Visited Welcome: <strong>${r.welcomeVisited ? 'Yes' : 'No'}</strong></span>
+              <span>Clicked "What is this?": <strong>${r.welcomeCuriosityClicked ? 'Yes 👀' : 'No'}</strong></span>
+            </div>
+          </article>
+
+          <article class="stage-card">
+            <div class="stage-head">
+              <h2 class="stage-name">02 · Tiny Magical Garden</h2>
+              ${badge(gardenDone)}
+            </div>
+            <div class="detail-list">
+              <span>Small Flowers Bloomed: <strong>${r.gardenSmallCount || 0} / 5</strong></span>
+              <span>Special Flower Bloomed: <strong>${r.gardenSpecialBloomed ? 'Yes 🌸' : 'No'}</strong></span>
+              <span>Butterflies Caught: <strong>${r.gardenButterfliesCount || 0} / 3</strong></span>
+              <span>Secret Star Found: <strong>${r.gardenStarFound ? 'Yes 🌟' : 'No'}</strong></span>
+            </div>
+          </article>
+
+          <article class="stage-card">
+            <div class="stage-head">
+              <h2 class="stage-name">03 · Broken Masterpiece</h2>
+              ${badge(galleryDone)}
+            </div>
+            <div class="detail-list">
+              <span>Puzzle Solved: <strong>${r.gallerySolved ? 'Yes 🎨' : 'No'}</strong></span>
+              <span>Moves Used: <strong>${r.galleryMoves ?? '—'}</strong></span>
+              <span>Hints Used: <strong>${r.galleryHintsUsed || 0}</strong></span>
+            </div>
+          </article>
+
+          <article class="stage-card">
+            <div class="stage-head">
+              <h2 class="stage-name">04 · Case Investigation</h2>
+              ${badge(invDone)}
+            </div>
+            <div class="detail-list">
+              <span>Progress Reached: <strong>${r.investigationStep || 'Not started'}</strong></span>
+            </div>
+            <div class="response-highlight">
+              <strong>Personality Scan Answer:</strong><br />
+              ${r.personalityLabel ? r.personalityLabel : 'No selection yet'}
+            </div>
+          </article>
+
+          <article class="stage-card">
+            <div class="stage-head">
+              <h2 class="stage-name">05 · Final Letter &amp; Rating</h2>
+              ${badge(letterDone)}
+            </div>
+            <div class="detail-list">
+              <span>Opened Heart Envelope: <strong>${r.letterOpened ? 'Yes 💌' : 'No'}</strong></span>
+            </div>
+            <div class="response-highlight">
+              <strong>Her Final Rating:</strong><br />
+              ${r.finalRating ? r.finalRating : 'Has not rated yet'}
+            </div>
+          </article>
+        `;
+      }
+
+      document.getElementById('btn-refresh')?.addEventListener('click', () => {
+        renderDashboard();
+        showToast('Refreshed visitor progress');
+      });
+
+      document.getElementById('btn-reset')?.addEventListener('click', async () => {
+        await resetAllReports();
+        renderDashboard();
+        showToast('Cleared all saved visitor progress');
+      });
+
+      renderDashboard();
+    </script>
+  </body>
+</html>

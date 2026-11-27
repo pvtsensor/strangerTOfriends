@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Art Gallery — strangersTOfriends</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/reset.css" />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/common.css" />
+  <link rel="stylesheet" href="./css/transitions.css" />
+  <link rel="stylesheet" href="./css/gallery.css" />
+</head>
+
+<body data-page="gallery">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <main id="main-content" class="page-shell">
+    <div class="gallery-vines-banner">
+      <svg class="hanging-vines-svg" viewBox="0 0 1200 64" fill="none" aria-hidden="true">
+        <path d="M0 10 C180 42, 340 4, 560 28 C760 48, 960 6, 1200 24" stroke="currentColor" stroke-width="2"
+          opacity="0.45" />
+        <path d="M120 18 Q135 42 120 54 M290 20 Q275 44 292 58 M640 26 Q660 48 645 60 M960 15 Q942 38 958 52"
+          stroke="currentColor" stroke-width="1.8" />
+        <circle cx="120" cy="54" r="5" fill="#D59B38" />
+        <circle cx="292" cy="58" r="4.5" fill="#C8BDDB" />
+        <circle cx="645" cy="60" r="5" fill="#D59B38" />
+        <circle cx="958" cy="52" r="4.5" fill="#7BBFB8" />
+      </svg>
+
+      <div class="gallery-intro">
+        <h1 class="editorial-title gallery-title">The Broken Masterpiece 🎨</h1>
+        <p class="gallery-opening">
+          Umm... There's a small problem. Someone messed up this artwork. Could u fix it, Madam?. 👀
+        </p>
+      </div>
+    </div>
+
+    <!-- Creator-Only Setup Panel (Strictly hidden unless ?creator=1) -->
+    <section id="creator-panel" class="creator-panel" aria-label="Creator artwork setup">
+      <div>
+        <span class="eyebrow" style="color: var(--accent);">Creator Setup Mode (Hidden from Varshaa)</span>
+        <h2 class="editorial-title" style="font-size: var(--text-xl); margin-top: 0.25rem;">
+          Select &amp; Crop Puzzle Artwork
+        </h2>
+      </div>
+
+      <div class="creator-grid">
+        <div class="creator-preview-box">
+          <canvas id="creator-crop-canvas" aria-label="Crop preview"></canvas>
+        </div>
+
+        <div class="creator-controls-col">
+          <label class="creator-field">
+            <span>Upload Painting (JPG, JPEG, PNG, or WebP)</span>
+            <input type="file" id="creator-file-input" class="creator-file-input"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+          </label>
+
+          <label class="creator-field">
+            <span>Frame Proportion</span>
+            <select id="creator-aspect-select" class="creator-select">
+              <option value="original">Preserve Original Proportions</option>
+              <option value="portrait">Portrait (3:4)</option>
+              <option value="landscape">Landscape (4:3)</option>
+              <option value="square">Square (1:1)</option>
+            </select>
+          </label>
+
+          <label class="creator-field">
+            <span>Zoom (drag image on preview to adjust crop)</span>
+            <input type="range" id="creator-zoom-input" min="1" max="2.5" step="0.05" value="1" />
+          </label>
+
+          <div class="creator-btn-row">
+            <button type="button" id="creator-reset-crop" class="puzzle-ctrl-btn">Reset Fit</button>
+            <button type="button" id="creator-save-art" class="puzzle-ctrl-btn is-accent">
+              Save Puzzle Artwork
+            </button>
+            <button type="button" id="creator-clear-art" class="puzzle-ctrl-btn">Remove</button>
+          </div>
+
+          <a href="gallery.html" class="btn-ghost" style="align-self: flex-start;">
+            Open Visitor Puzzle View →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clear Setup Message if No Artwork Has Been Selected -->
+    <section id="puzzle-missing-notice" class="puzzle-missing-notice" aria-live="polite">
+      <span class="eyebrow">Gallery Exhibition Pending</span>
+      <h2 class="editorial-title" style="font-size: var(--text-xl);">
+        No puzzle artwork has been selected yet.
+      </h2>
+      <p style="font-size: var(--text-sm); color: var(--ink-muted);">
+        Creator setup required: upload and save an artwork before opening the gallery.
+      </p>
+    </section>
+
+    <!-- Visitor-Facing 12-Piece Puzzle Studio -->
+    <section class="puzzle-studio-shell" id="puzzle-studio-shell" aria-label="12-piece puzzle">
+      <div class="puzzle-hud">
+        <div class="puzzle-stats">
+          <span id="puzzle-moves">Moves: 0</span>
+          <span class="stat-pill" id="puzzle-placed">0 / 12 placed</span>
+        </div>
+
+        <div class="puzzle-controls">
+          <button type="button" id="btn-puzzle-rotate" class="puzzle-ctrl-btn" title="Rotate selected tile 90°">
+            ↻ Rotate
+          </button>
+          <button type="button" id="btn-puzzle-hint" class="puzzle-ctrl-btn">
+            Hint
+          </button>
+          <button type="button" id="btn-puzzle-restart" class="puzzle-ctrl-btn">
+            Restart
+          </button>
+        </div>
+      </div>
+
+      <div class="puzzle-frame-outer" id="puzzle-frame-outer">
+        <div class="puzzle-board-wrap" id="puzzle-board-wrap">
+          <div class="puzzle-grid" id="puzzle-grid"></div>
+
+          <div class="puzzle-hint-overlay" id="puzzle-hint-overlay" aria-hidden="true">
+            <img id="puzzle-hint-img" src="" alt="" />
+          </div>
+
+          <div class="puzzle-full-reveal" id="puzzle-full-reveal">
+            <img id="puzzle-full-img" src="" alt="Completed gallery painting" />
+          </div>
+        </div>
+      </div>
+
+      <p class="puzzle-tip-line">
+        Drag &amp; drop any two pieces to swap · Tap a piece to rotate 90°
+      </p>
+
+      <div class="puzzle-solved-banner" id="puzzle-solved-banner" aria-live="polite">
+        <span class="hand-note" style="color: var(--accent);">
+          Masterpiece restored! Looks suspiciously joyful, doesn't it? 😂✨
+        </span>
+      </div>
+
+      <div class="gallery-next-bar">
+        <span style="font-size: var(--text-sm); color: var(--ink-muted);">
+          Ready for the next stop?
+        </span>
+        <button type="button" class="btn btn-primary" data-nav-file="compliments.html" data-transition="frame">
+          Visit the Compliment Department →
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer-nav" id="page-footer-nav"></footer>
+
+  <script type="module">
+    import { initApp } from './js/main.js';
+    import { initGalleryPuzzle } from './js/gallery.js';
+
+    initApp('gallery');
+    initGalleryPuzzle();
+  </script>
+</body>
+
+</html>

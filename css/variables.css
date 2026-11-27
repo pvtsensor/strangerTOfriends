@@ -1,0 +1,146 @@
+:root {
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-hand: 'Caveat', 'Segoe Script', 'Apple Chancery', cursive;
+
+  /* Fluid Type Scale */
+  --text-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.85rem);
+  --text-sm: clamp(0.875rem, 0.82rem + 0.25vw, 0.975rem);
+  --text-base: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  --text-lg: clamp(1.15rem, 1.05rem + 0.5vw, 1.375rem);
+  --text-xl: clamp(1.4rem, 1.2rem + 0.9vw, 1.95rem);
+  --text-2xl: clamp(1.9rem, 1.5rem + 1.8vw, 3rem);
+  --text-3xl: clamp(2.4rem, 1.75rem + 3vw, 4.35rem);
+
+  /* Layout & Spacing */
+  --container-max: 1180px;
+  --gutter: clamp(1rem, 3.5vw, 2.5rem);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Default Surface Tokens (overridden per page) */
+  --bg: #FFF9F3;
+  --bg-alt: #FBE8DA;
+  --surface: rgba(255, 252, 248, 0.86);
+  --surface-strong: #FFFFFF;
+  --ink: #1E2C2A;
+  --ink-muted: #516360;
+  --accent: #1F5B5B;
+  --accent-secondary: #E46E5A;
+  --accent-soft: rgba(31, 91, 91, 0.1);
+  --border: rgba(30, 44, 42, 0.14);
+  --shadow-soft: 0 18px 45px rgba(30, 44, 42, 0.08);
+  --shadow-card: 0 24px 60px rgba(30, 44, 42, 0.12);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Page 01: Welcome — Warm peach, Teal, Cream, Coral */
+body[data-page="welcome"] {
+  --bg: #FFF9F3;
+  --bg-alt: #FBE8DA;
+  --surface: rgba(255, 250, 245, 0.88);
+  --surface-strong: #FFFDF9;
+  --ink: #183232;
+  --ink-muted: #496563;
+  --accent: #1F5B5B;
+  --accent-secondary: #E46E5A;
+  --accent-soft: rgba(228, 110, 90, 0.14);
+  --border: rgba(31, 91, 91, 0.16);
+}
+
+/* Page 02: Garden — Sage green, Aqua, Soft yellow, Botanical green, Cream */
+body[data-page="garden"] {
+  --bg: #FAF7EE;
+  --bg-alt: #DCE8DC;
+  --surface: rgba(250, 247, 238, 0.86);
+  --surface-strong: #FFFDF7;
+  --ink: #1D3729;
+  --ink-muted: #466353;
+  --accent: #2C5740;
+  --accent-secondary: #7BBFB8;
+  --highlight: #F6E299;
+  --accent-soft: rgba(123, 191, 184, 0.22);
+  --border: rgba(44, 87, 64, 0.18);
+}
+
+/* Page 03: Art Gallery — Sky blue, Forest green, Mustard, Lavender, Warm white */
+body[data-page="gallery"] {
+  --bg: #FCF9F4;
+  --bg-alt: #DCEAF3;
+  --surface: rgba(252, 249, 244, 0.9);
+  --surface-strong: #FFFFFF;
+  --ink: #1A332A;
+  --ink-muted: #4A5F57;
+  --accent: #1E4638;
+  --accent-secondary: #D59B38;
+  --highlight: #C8BDDB;
+  --accent-soft: rgba(213, 155, 56, 0.16);
+  --border: rgba(30, 70, 56, 0.15);
+}
+
+/* Page 04: Compliments — Ivory, Burgundy, Dusty rose, Muted olive */
+body[data-page="compliments"] {
+  --bg: #FBF7F0;
+  --bg-alt: #F3EAE0;
+  --surface: rgba(255, 252, 247, 0.92);
+  --surface-strong: #FFFDF9;
+  --ink: #4E1924;
+  --ink-muted: #705056;
+  --accent: #5E1E2B;
+  --accent-secondary: #C78D94;
+  --highlight: #6E7454;
+  --accent-soft: rgba(199, 141, 148, 0.2);
+  --border: rgba(94, 30, 43, 0.16);
+}
+
+/* Page 05: Flirt Zone — Deep burgundy, Burnt orange, Warm beige, Charcoal */
+body[data-page="flirt"] {
+  --bg: #231015;
+  --bg-alt: #191718;
+  --surface: rgba(44, 21, 27, 0.88);
+  --surface-strong: #321820;
+  --ink: #F3E8DC;
+  --ink-muted: #CDB8AD;
+  --accent: #D96236;
+  --accent-secondary: #F0A37E;
+  --highlight: #F3E8DC;
+  --accent-soft: rgba(217, 98, 54, 0.2);
+  --border: rgba(243, 232, 220, 0.16);
+  --shadow-soft: 0 20px 50px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 28px 70px rgba(0, 0, 0, 0.45);
+}
+
+/* Page 06: Time Capsule — Warm parchment, Olive, Muted blue, Copper */
+body[data-page="timecapsule"] {
+  --bg: #F2EAD9;
+  --bg-alt: #E5DAC4;
+  --surface: rgba(249, 244, 234, 0.9);
+  --surface-strong: #FBF7EE;
+  --ink: #282620;
+  --ink-muted: #5A574B;
+  --accent: #5B6340;
+  --accent-secondary: #B66B44;
+  --highlight: #5A768C;
+  --accent-soft: rgba(182, 107, 68, 0.15);
+  --border: rgba(40, 38, 32, 0.16);
+}
+
+/* Page 07: Final Letter — Warm cream, Muted pink, Lavender, Soft botanical green */
+body[data-page="letter"] {
+  --bg: #FDF8EE;
+  --bg-alt: #F6EBDD;
+  --surface: rgba(255, 252, 246, 0.92);
+  --surface-strong: #FFFDF8;
+  --ink: #2D2522;
+  --ink-muted: #675A55;
+  --accent: #5F8066;
+  --accent-secondary: #DFABA9;
+  --highlight: #CBBEDB;
+  --accent-soft: rgba(223, 171, 169, 0.22);
+  --border: rgba(95, 128, 102, 0.18);
+}

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Tiny Magical Garden — strangersTOfriends</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/reset.css" />
+    <link rel="stylesheet" href="./css/variables.css" />
+    <link rel="stylesheet" href="./css/common.css" />
+    <link rel="stylesheet" href="./css/transitions.css" />
+    <link rel="stylesheet" href="./css/garden.css" />
+  </head>
+  <body data-page="garden">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <main id="main-content" class="page-shell">
+      <div class="garden-header">
+        <div class="garden-title-block">
+          <h1 class="editorial-title garden-title">The Tiny Magical Garden 🌿</h1>
+          <p class="garden-opening">Yeh garden thoda khaali hai... kuch flowers ugaoge? 🌷</p>
+        </div>
+      </div>
+
+      <section class="garden-stage-wrap" aria-label="Interactive 3D magical garden">
+        <div class="garden-canvas-card" id="garden-canvas-card">
+          <canvas id="garden-canvas" aria-label="3D interactive botanical garden"></canvas>
+
+          <!-- In-Scene Floating Aesthetic Popup anchored over clicked flower / butterfly / star -->
+          <div class="garden-pop-layer">
+            <div class="garden-floating-pop" id="garden-floating-pop" role="status" aria-live="polite">
+              <button type="button" class="pop-close-btn" id="pop-close-btn" aria-label="Close message">
+                ×
+              </button>
+              <span class="pop-label" id="pop-label">Garden Bloom</span>
+              <p class="pop-message" id="pop-message"></p>
+            </div>
+          </div>
+
+          <div class="garden-hint-bar" id="garden-hint-bar">
+            <span>Tap empty pots to bloom flowers · Catch butterflies · Spot the star</span>
+          </div>
+
+          <div id="garden-fallback" class="garden-fallback">
+            <img
+              src="./assets/images/magical-garden-reference.jpg"
+              alt="Botanical garden illustration"
+            />
+            <p class="hand-note">
+              3D view is unavailable on this device — step into the gallery next!
+            </p>
+          </div>
+        </div>
+
+        <div class="garden-bottom-bar">
+          <p class="garden-status-note" id="garden-status-note">
+            Bloom all 5 small flowers to unlock something special ✨
+          </p>
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-nav-file="gallery.html"
+            data-transition="stars"
+          >
+            Enter the Art Gallery →
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer-nav" id="page-footer-nav"></footer>
+
+    <script type="module">
+      import gsap from 'gsap';
+      import { initApp, setForwardGate, showToast } from './js/main.js';
+      import { initGardenScene } from './js/garden.js';
+      import { isReducedMotion } from './js/transitions.js';
+
+      initApp('garden');
+
+      const canvas = document.getElementById('garden-canvas');
+      const fallbackEl = document.getElementById('garden-fallback');
+      const popEl = document.getElementById('garden-floating-pop');
+      const popLabel = document.getElementById('pop-label');
+      const popMsg = document.getElementById('pop-message');
+      const popClose = document.getElementById('pop-close-btn');
+      const statusNote = document.getElementById('garden-status-note');
+      const hintBar = document.getElementById('garden-hint-bar');
+
+      popClose?.addEventListener('click', () => {
+        popEl?.classList.remove('is-visible');
+        gsap.set(popEl, { opacity: 0 });
+      });
+
+      const gardenController = initGardenScene({
+        canvas,
+        fallbackEl,
+        onSpecialAppear: () => {
+          if (statusNote) {
+            statusNote.textContent = 'A special flower just appeared in the middle — tap it! 🌸';
+          }
+          if (hintBar) {
+            hintBar.innerHTML = '<span>Tap the special glowing flower in the center ✨</span>';
+          }
+        },
+        onInteract: ({ id, info, xPct, yPct, smallCount, totalSmall, specialUnlocked }) => {
+          if (!popEl || !popLabel || !popMsg) return;
+
+          // Anchor cleanly above the flower tip while staying inside stage bounds
+          const isSpecial = id === 'pot-special';
+          const clampedX = Math.max(isSpecial ? 28 : 16, Math.min(isSpecial ? 72 : 84, xPct));
+          const clampedY = Math.max(isSpecial ? 30 : 20, Math.min(86, yPct));
+
+          popEl.style.left = `${clampedX}%`;
+          popEl.style.top = `${clampedY}%`;
+          popEl.classList.toggle('is-special', isSpecial);
+          popEl.classList.add('is-visible');
+
+          popLabel.textContent = info.label;
+          popMsg.textContent = info.message;
+
+          if (!isReducedMotion()) {
+            gsap.killTweensOf(popEl);
+            gsap.fromTo(
+              popEl,
+              { opacity: 0, scale: 0.72, xPercent: -50, yPercent: -100, y: 6 },
+              {
+                opacity: 1,
+                scale: 1,
+                xPercent: -50,
+                yPercent: -100,
+                y: -14,
+                duration: 0.45,
+                ease: 'back.out(1.9)',
+              }
+            );
+          } else {
+            popEl.style.opacity = '1';
+            popEl.style.transform = 'translate(-50%, calc(-100% - 14px))';
+          }
+
+          if (statusNote && !specialUnlocked && id.startsWith('pot-')) {
+            const left = totalSmall - smallCount;
+            statusNote.textContent =
+              left > 0
+                ? `${left} more small flower${left > 1 ? 's' : ''} left to unlock the special bloom ✨`
+                : 'A special flower is blooming in the center... 🌸';
+          } else if (id === 'pot-special' && statusNote) {
+            statusNote.textContent = 'Garden complete — look how alive it feels now 🌿';
+          }
+        },
+      });
+
+      setForwardGate(
+        () => {
+          const prog = gardenController?.getProgress?.();
+          if (!prog || !prog.hasWebGL) return { allowed: true };
+          if (prog.smallCount < prog.totalSmall) {
+            const left = prog.totalSmall - prog.smallCount;
+            return {
+              allowed: false,
+              message: `Arey rukoo! Garden abhi aadha khali hai — pehle baaki ${left} pot${left > 1 ? 's' : ''} mein flowers toh ugao! 🌱😂`,
+            };
+          }
+          if (!prog.specialBloomed) {
+            return {
+              allowed: false,
+              message:
+                'Wait!! Beech mein ek special flower aaya hai — usko bina dekhe kaise ja rahi ho? Tap it! 🌸👀',
+            };
+          }
+          return { allowed: true };
+        },
+        (msg) => showToast(msg, 3400)
+      );
+    </script>
+  </body>
+</html>
